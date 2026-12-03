@@ -1,7 +1,7 @@
 <ui-page-header [items]="crumbs" title="Organigrama" description="Visualización jerárquica de todas las áreas y sus responsables." />
 <div class="mt-6 overflow-x-auto rounded-2xl bg-white p-6 shadow-[0_8px_24px_rgb(30_30_30_/_8%)]">
   @if (!trees().length) {
-    <p class="text-sm text-[#7c8691]">No hay áreas configuradas.</p>
+    <p class="text-sm text-[#4a4143]">No hay áreas configuradas.</p>
   }
   <div class="flex min-w-max flex-col gap-10">
     @for (root of trees(); track root.area.id) {
@@ -9,7 +9,7 @@
         <li class="flex flex-col items-center">
           <button class="min-w-48 rounded-xl border border-[#eed6db] bg-[#fcf9fa] px-4 py-3 text-left shadow-sm" type="button" (click)="selected.set(root.area)">
             <span class="block font-semibold text-[#a9002d]">{{ root.area.name }}</span>
-            <span class="block text-xs text-[#7c8691]">{{ root.area.code }}</span>
+            <span class="block text-xs text-[#4a4143]">{{ root.area.code }}</span>
             <span class="mt-2 block text-xs font-semibold">{{ roleFor(root.area) }}</span>
             <span class="block text-sm">{{ root.area.managerName }}</span>
           </button>
@@ -19,7 +19,7 @@
                 <li class="flex flex-col items-center">
                   <button class="min-w-48 rounded-xl border border-[#eed6db] bg-[#fcf9fa] px-4 py-3 text-left shadow-sm" type="button" (click)="selected.set(child.area)">
                     <span class="block font-semibold text-[#a9002d]">{{ child.area.name }}</span>
-                    <span class="block text-xs text-[#7c8691]">{{ child.area.code }}</span>
+                    <span class="block text-xs text-[#4a4143]">{{ child.area.code }}</span>
                     <span class="mt-2 block text-xs font-semibold">{{ roleFor(child.area) }}</span>
                     <span class="block text-sm">{{ child.area.managerName }}</span>
                   </button>
@@ -29,7 +29,7 @@
                         <li>
                           <button class="min-w-48 rounded-xl border border-[#eed6db] bg-[#fcf9fa] px-4 py-3 text-left shadow-sm" type="button" (click)="selected.set(grand.area)">
                             <span class="block font-semibold text-[#a9002d]">{{ grand.area.name }}</span>
-                            <span class="block text-xs text-[#7c8691]">{{ grand.area.code }}</span>
+                            <span class="block text-xs text-[#4a4143]">{{ grand.area.code }}</span>
                             <span class="mt-2 block text-xs font-semibold">{{ roleFor(grand.area) }}</span>
                             <span class="block text-sm">{{ grand.area.managerName }}</span>
                           </button>

@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { areaNameError } from '../../models/area-name';
 import { TicketsCatalogService } from '../../data-access/tickets-catalog.service';
 import type { ServiceArea } from '../../models/ticket.model';
 import { UiAlertComponent } from '../../../../shared/ui/alert/ui-alert.component';
@@ -46,7 +47,7 @@ export class AreasPage {
     const code = this.code().trim().toUpperCase();
     return {
       code: /^[A-Z]{2,6}$/.test(code) ? '' : 'Usa siglas de 2 a 6 letras, sin números.',
-      name: this.name().trim().length >= 3 ? '' : 'Escribe el nombre del área.',
+      name: areaNameError(this.name()),
       managerName: this.managerName().trim().length >= 3 ? '' : 'Escribe el nombre del responsable.',
       managerDocument: /^\d{8}$/.test(this.managerDocument().trim()) ? '' : 'El DNI debe tener 8 dígitos.',
       managerEmail: /@uprit\.edu\.pe$/iu.test(this.managerEmail().trim()) ? '' : 'Usa un correo institucional @uprit.edu.pe.',

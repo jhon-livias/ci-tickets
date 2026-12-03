@@ -5,7 +5,7 @@ import { rowId, toTicketRow } from '../../data-access/ticket-table.adapter';
 import { emptyQuery, filterTickets, priorityOptions, statusOptions } from '../../data-access/ticket-query';
 import { TicketsCatalogService } from '../../data-access/tickets-catalog.service';
 import { isoDate, weekBounds } from '../../models/ticket-labels';
-import type { Ticket, TicketPriority, TicketStatus } from '../../models/ticket.model';
+import type { Ticket, TicketFilePayload, TicketPriority, TicketStatus } from '../../models/ticket.model';
 import { UiAlertComponent } from '../../../../shared/ui/alert/ui-alert.component';
 import { UiButtonComponent } from '../../../../shared/ui/button/ui-button.component';
 import { UiDialogComponent } from '../../../../shared/ui/dialog/ui-dialog.component';
@@ -133,7 +133,7 @@ export class ManagerInternalPage {
         priority: this.priority() as TicketPriority,
         categoryName: this.category(),
         description: this.description().trim(),
-        attachmentNames: [],
+        attachments: [],
       });
       this.creating.set(false);
       this.assigned.set('');
@@ -150,11 +150,11 @@ export class ManagerInternalPage {
     readonly status: TicketStatus;
     readonly note: string;
     readonly assignedName: string;
-    readonly attachmentNames: readonly string[];
+    readonly attachments: readonly TicketFilePayload[];
   }): Promise<void> {
     const ticket = this.selected();
     if (!ticket) return;
-    await this.catalog.changeStatus(ticket.id, event.status, event.note, event.assignedName || undefined, event.attachmentNames);
+    await this.catalog.changeStatus(ticket.id, event.status, event.note, event.assignedName || undefined, event.attachments);
     this.selected.set(this.catalog.ticketById(ticket.id));
   }
 
@@ -182,7 +182,7 @@ export class ManagerInternalPage {
       priority: this.priority() as TicketPriority,
       categoryName: this.category(),
       description: this.description().trim(),
-      attachmentNames: [],
+      attachments: [],
     });
     this.editing.set(false);
     this.selected.set(this.catalog.ticketById(ticket.id));

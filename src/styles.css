@@ -46,7 +46,7 @@
   --color-surface: var(--color-white);
   --color-surface-muted: var(--color-background-light-gray);
   --color-text: var(--color-black);
-  --color-text-muted: var(--color-gray);
+  --color-text-muted: #4a4143;
   --color-border: var(--color-background-dark-gray);
   --color-focus: var(--color-brand-primary);
   --shadow-brand: 0 2px 10px rgb(213 184 191 / 80%);

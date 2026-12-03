@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { TicketDetailComponent } from '../../components/ticket-detail/ticket-detail.component';
 import { rowId, toTicketRow } from '../../data-access/ticket-table.adapter';
@@ -9,6 +9,7 @@ import { TicketsCatalogService } from '../../data-access/tickets-catalog.service
 import { isoDate, monthStart } from '../../models/ticket-labels';
 import type { Ticket } from '../../models/ticket.model';
 import { TicketsViewState } from '../../state/tickets-view.state';
+import { UiAlertComponent } from '../../../../shared/ui/alert/ui-alert.component';
 import { UiButtonComponent } from '../../../../shared/ui/button/ui-button.component';
 import { UiFieldComponent } from '../../../../shared/ui/field/ui-field.component';
 import { UiFilterBarComponent } from '../../../../shared/ui/filter-bar/ui-filter-bar.component';
@@ -23,6 +24,7 @@ import { UiTableComponent, type UiTableColumn, type UiTableRow } from '../../../
     UiFilterBarComponent,
     UiFieldComponent,
     UiSelectComponent,
+    UiAlertComponent,
     UiButtonComponent,
     UiTableComponent,
     TicketDetailComponent,
@@ -34,6 +36,8 @@ export class MyTicketsPage {
   private readonly catalog = inject(TicketsCatalogService);
   private readonly viewState = inject(TicketsViewState);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  readonly createdCode = signal(this.route.snapshot.queryParamMap.get('creado'));
 
   readonly from = signal(monthStart());
   readonly to = signal(isoDate());

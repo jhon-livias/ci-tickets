@@ -7,7 +7,7 @@ import { rowId, toTicketRow } from '../../data-access/ticket-table.adapter';
 import { emptyQuery, filterTickets, priorityOptions, statusOptions } from '../../data-access/ticket-query';
 import { TicketsCatalogService } from '../../data-access/tickets-catalog.service';
 import { isoDate, weekBounds } from '../../models/ticket-labels';
-import type { Ticket, TicketKind, TicketStatus } from '../../models/ticket.model';
+import type { Ticket, TicketFilePayload, TicketKind, TicketStatus } from '../../models/ticket.model';
 import { UiButtonComponent } from '../../../../shared/ui/button/ui-button.component';
 import { UiFieldComponent } from '../../../../shared/ui/field/ui-field.component';
 import { UiFilterBarComponent } from '../../../../shared/ui/filter-bar/ui-filter-bar.component';
@@ -157,11 +157,11 @@ export class TicketsListPage {
     readonly status: TicketStatus;
     readonly note: string;
     readonly assignedName: string;
-    readonly attachmentNames: readonly string[];
+    readonly attachments: readonly TicketFilePayload[];
   }): Promise<void> {
     const ticket = this.selected();
     if (!ticket) return;
-    await this.catalog.changeStatus(ticket.id, event.status, event.note, event.assignedName || undefined, event.attachmentNames);
+    await this.catalog.changeStatus(ticket.id, event.status, event.note, event.assignedName || undefined, event.attachments);
     this.selected.set(this.catalog.ticketById(ticket.id));
   }
 

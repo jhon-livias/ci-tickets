@@ -15,9 +15,9 @@ export interface TicketStat {
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       @for (stat of items(); track stat.label) {
         <ui-card>
-          <p class="text-sm text-[#7c8691]">{{ stat.label }}</p>
+          <p class="text-sm text-[#4a4143]">{{ stat.label }}</p>
           <p class="mt-1 text-3xl font-bold text-[#1e1e1e]">{{ stat.value }}</p>
-          <p class="mt-1 text-xs text-[#7c8691]">{{ stat.hint }}</p>
+          <p class="mt-1 text-xs text-[#4a4143]">{{ stat.hint }}</p>
         </ui-card>
       }
     </div>

@@ -1,42 +1,50 @@
 <ui-dialog [title]="'Ticket ' + ticket().code" subtitle="Información completa de la solicitud" (closed)="closed.emit()">
-  <dl class="grid gap-4 sm:grid-cols-2">
-    <div><dt class="text-xs text-[#7c8691]">N.º del ticket</dt><dd class="font-semibold">{{ ticket().code }}</dd></div>
-    <div><dt class="text-xs text-[#7c8691]">Categoría</dt><dd class="font-semibold">{{ ticket().categoryName }}</dd></div>
-    <div><dt class="text-xs text-[#7c8691]">Solicitante</dt><dd class="font-semibold">{{ ticket().requesterName }}</dd></div>
+  <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">N.º del ticket</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().code }}</dd></div>
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Categoría</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().categoryName }}</dd></div>
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Solicitante</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().requesterName }}</dd></div>
     @if (labels().affectedName) {
-      <div><dt class="text-xs text-[#7c8691]">Afectado</dt><dd class="font-semibold">{{ labels().affectedName }}</dd></div>
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Afectado</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().affectedName }}</dd></div>
     }
-    <div><dt class="text-xs text-[#7c8691]">DNI del afectado</dt><dd class="font-semibold">{{ labels().affectedDocument || '—' }}</dd></div>
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">DNI del afectado</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().affectedDocument || '—' }}</dd></div>
     @if (staffFields()) {
-      <div><dt class="text-xs text-[#7c8691]">Estado actual</dt><dd class="font-semibold">{{ labels().status }}</dd></div>
-      <div><dt class="text-xs text-[#7c8691]">Prioridad</dt><dd class="font-semibold">{{ labels().priority }}</dd></div>
-      <div><dt class="text-xs text-[#7c8691]">Asignado a</dt><dd class="font-semibold">{{ ticket().assignedName || 'Sin asignar' }}</dd></div>
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Estado actual</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().status }}</dd></div>
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Prioridad</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().priority }}</dd></div>
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Asignado a</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().assignedName || 'Sin asignar' }}</dd></div>
     }
-    <div><dt class="text-xs text-[#7c8691]">Tiempo estimado</dt><dd class="font-semibold">{{ ticket().estimate }}</dd></div>
-    <div><dt class="text-xs text-[#7c8691]">Fecha de creación</dt><dd class="font-semibold">{{ labels().createdAt }}</dd></div>
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Tiempo estimado</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().estimate }}</dd></div>
+    <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Fecha de creación</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().createdAt }}</dd></div>
     @if (ticket().kind === 'INTERNAL') {
-      <div><dt class="text-xs text-[#7c8691]">Fecha límite</dt><dd class="font-semibold">{{ labels().dueOn }}</dd></div>
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Fecha límite</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().dueOn }}</dd></div>
     }
   </dl>
-  <p class="mt-4 text-xs text-[#7c8691]">Descripción</p>
-  <p class="whitespace-pre-wrap text-sm font-semibold text-[#1e1e1e]">{{ ticket().description }}</p>
-  <p class="mt-4 text-xs text-[#7c8691]">Respuesta del receptor</p>
-  <p class="text-sm font-semibold text-[#1e1e1e]">{{ ticket().receiverResponse || 'El área aún no ha registrado una respuesta.' }}</p>
-  @if (ticket().attachmentNames.length) {
-    <p class="mt-4 text-xs text-[#7c8691]">Adjuntos</p>
-    <ul class="list-disc pl-5 text-sm">
-      @for (name of ticket().attachmentNames; track name) {
-        <li>{{ name }}</li>
+  <p class="mt-4 text-sm font-semibold text-[#4a4143]">Descripción</p>
+  <p class="mt-1 whitespace-pre-wrap break-words text-base text-[#1e1e1e]">{{ ticket().description }}</p>
+  <p class="mt-4 text-sm font-semibold text-[#4a4143]">Respuesta del receptor</p>
+  <p class="mt-1 whitespace-pre-wrap break-words text-base text-[#1e1e1e]">{{ ticket().receiverResponse || 'El área aún no ha registrado una respuesta.' }}</p>
+  @if (storedFiles().length) {
+    <p class="mt-4 text-sm font-semibold text-[#4a4143]">Adjuntos</p>
+    <ul class="mt-2 grid gap-2">
+      @for (file of storedFiles(); track file.id + file.fileName) {
+        <li class="break-words text-base">
+          @if (fileHref(file); as href) {
+            <a class="font-semibold text-[#92001f] underline" [href]="href" target="_blank" rel="noopener">{{ file.fileName }}</a>
+            @if (fileSize(file.sizeBytes)) { <span class="text-[#4a4143]"> · {{ fileSize(file.sizeBytes) }}</span> }
+          } @else {
+            <span>{{ file.fileName }}</span>
+            <span class="text-[#4a4143]"> · sin contenido para visualizar</span>
+          }
+        </li>
       }
     </ul>
   }
-  <p class="mt-4 text-xs text-[#7c8691]">Seguimiento del ticket</p>
-  <ol class="mt-3 flex gap-4 overflow-x-auto pb-2">
+  <p class="mt-4 text-sm font-semibold text-[#4a4143]">Seguimiento del ticket</p>
+  <ol class="mt-3 flex gap-3 overflow-x-auto pb-2">
     @for (entry of ticket().history; track entry.at + entry.status) {
-      <li class="min-w-44 shrink-0 border-t-2 border-[#a9002d] pt-3">
-        <p class="text-sm font-semibold">{{ statusLabel(entry.status) }}</p>
-        <p class="text-xs text-[#7c8691]">{{ caption(entry) }}</p>
-        <p class="text-xs text-[#7c8691]">{{ when(entry.at) }}</p>
+      <li class="min-w-52 max-w-72 shrink-0 rounded-xl border border-[#dfd6d6] bg-[#faf6f7] p-3">
+        <p class="text-base font-semibold text-[#1e1e1e]">{{ statusLabel(entry.status) }}</p>
+        <p class="mt-1 break-words text-sm text-[#4a4143]">{{ caption(entry) }}</p>
+        <p class="mt-1 text-sm text-[#4a4143]">{{ when(entry.at) }}</p>
       </li>
     }
   </ol>
@@ -58,10 +66,7 @@
         <ui-field id="status-note" label="Comentario" type="textarea" [(value)]="note" [required]="true" />
       }
       @if (needsComment()) {
-        <div>
-          <label class="mb-2 block text-sm font-semibold" for="status-files">Adjuntar archivos (opcional)</label>
-          <input id="status-files" class="block w-full text-sm" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple (change)="onFiles($event)" />
-        </div>
+        <ui-dropzone id="status-files" label="Adjuntar archivos (opcional)" [files]="files()" (filesChange)="files.set($event)" />
       }
     </div>
   }

@@ -1,5 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 
+import { ATTACHMENT_ACCEPT, attachmentRejection } from '../../files/attachment-rules';
 import { UiButtonComponent } from '../button/ui-button.component';
 
 @Component({
@@ -11,8 +12,8 @@ import { UiButtonComponent } from '../button/ui-button.component';
 export class UiDropzoneComponent {
   readonly id = input.required<string>();
   readonly label = input('Archivos');
-  readonly hint = input('Puedes soltar los archivos o elegirlos.');
-  readonly accept = input('image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt');
+  readonly hint = input('PDF, JPG, PNG, Word, Excel o TXT. Hasta 2 MB por archivo y 8 MB en total.');
+  readonly accept = input(ATTACHMENT_ACCEPT);
   readonly multiple = input(true);
   readonly maxFiles = input(5);
   readonly disabled = input(false);
@@ -47,16 +48,17 @@ export class UiDropzoneComponent {
 
   private add(list: FileList): void {
     const next = [...this.files()];
-    let overflow = false;
+    const notices: string[] = [];
     for (const file of list) {
-      if (next.length >= this.maxFiles()) {
-        overflow = true;
-        break;
-      }
       if (next.some((item) => item.name === file.name && item.size === file.size)) continue;
+      const rejection = attachmentRejection(file, next);
+      if (rejection) {
+        notices.push(`${file.name}: ${rejection}`);
+        continue;
+      }
       next.push(file);
     }
-    this.notice.set(overflow ? `Puedes adjuntar hasta ${this.maxFiles()} archivos.` : null);
+    this.notice.set(notices[0] ?? null);
     this.filesChange.emit(next);
   }
 }

@@ -5,6 +5,7 @@ import { resolveTicketsRole } from '../../../core/auth/tickets-role';
 import type {
   CreateExternalTicketInput,
   CreateInternalTicketInput,
+  TicketFilePayload,
   PriorityActivity,
   PriorityLevel,
   ServiceArea,
@@ -141,7 +142,7 @@ export class TicketsCatalogService {
       otherDocument: input.otherDocument,
       categoryId: input.categoryId,
       description: input.description,
-      attachmentNames: input.attachmentNames,
+      attachments: input.attachments,
       ...(input.originAreaId ? { originAreaId: input.originAreaId } : {}),
     });
     await this.refresh();
@@ -155,7 +156,7 @@ export class TicketsCatalogService {
       priority: input.priority,
       categoryName: input.categoryName,
       description: input.description,
-      attachmentNames: input.attachmentNames,
+      attachments: input.attachments,
     });
     await this.refresh();
     return this.ticketById(ticket.id) ?? ticket;
@@ -171,9 +172,9 @@ export class TicketsCatalogService {
     status: TicketStatus,
     note: string,
     assignedName?: string,
-    attachmentNames: readonly string[] = [],
+    attachments: readonly TicketFilePayload[] = [],
   ): Promise<void> {
-    await this.request<void>('POST', `/${id}/status`, { status, note, assignedName, attachmentNames });
+    await this.request<void>('POST', `/${id}/status`, { status, note, assignedName, attachments });
     await this.refresh();
   }
 

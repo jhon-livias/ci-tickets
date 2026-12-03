@@ -4,7 +4,7 @@
 <div class="mt-4"><ui-alert>Los tickets internos sirven para asignar tareas operativas a un colaborador del equipo con prioridad y fecha límite.</ui-alert></div>
 
 <h2 class="mt-8 font-[var(--font-heading)] text-xl font-semibold text-[#a9002d]">Tickets internos emitidos</h2>
-<p class="mt-1 text-sm text-[#7c8691]">Solicitudes creadas por la jefatura</p>
+<p class="mt-1 text-sm text-[#4a4143]">Solicitudes creadas por la jefatura</p>
 <ui-filter-bar>
   <ui-select id="e-colab" label="Colaborador" [options]="collaboratorChoices()" [(value)]="emitColab" />
   <ui-field id="e-from" label="Fecha inicial" type="date" [(value)]="emitFrom" />
@@ -17,7 +17,7 @@
 </div>
 
 <h2 class="mt-10 font-[var(--font-heading)] text-xl font-semibold text-[#a9002d]">Tickets internos recibidos</h2>
-<p class="mt-1 text-sm text-[#7c8691]">Solicitudes internas emitidas por superiores autorizados.</p>
+<p class="mt-1 text-sm text-[#4a4143]">Solicitudes internas emitidas por superiores autorizados.</p>
 <ui-filter-bar>
   <ui-field id="i-code" label="Código / N.º ticket" [(value)]="recCode" />
   <ui-field id="i-from" label="Fecha inicial" type="date" [(value)]="recFrom" />

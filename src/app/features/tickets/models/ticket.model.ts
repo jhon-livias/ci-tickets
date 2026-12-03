@@ -4,6 +4,19 @@ export type TicketPriority = 'HIGH' | 'MEDIUM' | 'LOW';
 export type TicketAbout = 'SELF' | 'STUDENT' | 'TEACHER';
 export type TicketsRole = 'requester' | 'assistant' | 'area_manager' | 'admin';
 
+export interface TicketAttachment {
+  readonly id: string;
+  readonly fileName: string;
+  readonly mimeType: string;
+  readonly sizeBytes: number;
+}
+
+export interface TicketFilePayload {
+  readonly fileName: string;
+  readonly mimeType: string;
+  readonly contentBase64: string;
+}
+
 export interface TicketHistoryEntry {
   readonly status: TicketStatus;
   readonly at: string;
@@ -35,6 +48,7 @@ export interface Ticket {
   readonly description: string;
   readonly receiverResponse: string;
   readonly resolvedAt: string | null;
+  readonly attachments?: readonly TicketAttachment[];
   readonly attachmentNames: readonly string[];
   readonly history: readonly TicketHistoryEntry[];
   readonly destinationAreaCode: string;
@@ -98,7 +112,7 @@ export interface CreateExternalTicketInput {
   readonly otherDocument: string;
   readonly categoryId: string;
   readonly description: string;
-  readonly attachmentNames: readonly string[];
+  readonly attachments: readonly TicketFilePayload[];
 }
 
 export interface CreateInternalTicketInput {
@@ -107,5 +121,5 @@ export interface CreateInternalTicketInput {
   readonly priority: TicketPriority;
   readonly categoryName: string;
   readonly description: string;
-  readonly attachmentNames: readonly string[];
+  readonly attachments: readonly TicketFilePayload[];
 }

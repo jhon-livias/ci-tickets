@@ -2,11 +2,11 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormRoot, form, minLength, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 
+import { readAttachment } from '../../../../shared/files/attachment-rules';
 import { TicketsCatalogService } from '../../data-access/tickets-catalog.service';
 import { UiDropzoneComponent } from '../../../../shared/ui/dropzone/ui-dropzone.component';
 import { UiAlertComponent } from '../../../../shared/ui/alert/ui-alert.component';
 import { UiButtonComponent } from '../../../../shared/ui/button/ui-button.component';
-import { UiConfirmComponent } from '../../../../shared/ui/confirm/ui-confirm.component';
 import { UiFieldComponent } from '../../../../shared/ui/field/ui-field.component';
 import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header.component';
 import { UiSelectComponent, type UiSelectOption } from '../../../../shared/ui/select/ui-select.component';
@@ -23,7 +23,7 @@ interface CreateTicketDraft {
 
 @Component({
   selector: 'app-create-ticket-page',
-  imports: [FormRoot, UiPageHeaderComponent, UiSelectComponent, UiFieldComponent, UiButtonComponent, UiAlertComponent, UiConfirmComponent, UiDropzoneComponent],
+  imports: [FormRoot, UiPageHeaderComponent, UiSelectComponent, UiFieldComponent, UiButtonComponent, UiAlertComponent, UiDropzoneComponent],
   templateUrl: './create-ticket.page.html',
 })
 export class CreateTicketPage {
@@ -49,7 +49,6 @@ export class CreateTicketPage {
   readonly submitting = signal(false);
   readonly submitted = signal(false);
   readonly notice = signal<string | null>(null);
-  readonly createdCode = signal<string | null>(null);
   readonly crumbs = [{ label: 'Atención UPRIT', href: '/mis-tickets' }, { label: 'Crear ticket' }];
   readonly originOptions = computed((): readonly UiSelectOption[] =>
     this.catalog.myAreas()
@@ -147,18 +146,14 @@ export class CreateTicketPage {
         otherDocument: data.otherDocument.trim(),
         categoryId: data.categoryId,
         description: data.description.trim(),
-        attachmentNames: this.files().map((file) => file.name),
+        attachments: await Promise.all(this.files().map((file) => readAttachment(file))),
       });
-      this.createdCode.set(ticket.code);
+      this.resetForm();
+      await this.router.navigate(['/mis-tickets'], { queryParams: { creado: ticket.code } });
     } catch (error) {
       this.notice.set(error instanceof Error ? error.message : 'No pudimos registrar el ticket.');
     } finally {
       this.submitting.set(false);
     }
-  }
-
-  finish(): void {
-    this.createdCode.set(null);
-    void this.router.navigateByUrl('/mis-tickets');
   }
 }

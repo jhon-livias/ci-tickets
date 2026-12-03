@@ -1,4 +1,4 @@
-<nav class="text-xs text-[#7c8691]" aria-label="Miga de pan">
+<nav class="text-xs text-[#4a4143]" aria-label="Miga de pan">
   @for (item of items(); track $index; let last = $last) {
     @if (item.href) {
       <a class="hover:underline" [routerLink]="item.href">{{ item.label }}</a>
@@ -19,7 +19,7 @@
       <ng-content select="[data-page-aside]" />
     </div>
     @if (description()) {
-      <p class="mt-2 text-sm text-[#7c8691]">{{ description() }}</p>
+      <p class="mt-2 text-sm text-[#4a4143]">{{ description() }}</p>
     }
   </div>
   <ng-content />

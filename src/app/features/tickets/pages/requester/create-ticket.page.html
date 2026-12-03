@@ -23,6 +23,3 @@
     <ui-button variant="secondary" type="button" (click)="resetForm()">Limpiar formulario</ui-button>
   </div>
 </form>
-@if (createdCode(); as code) {
-  <ui-confirm title="Ticket registrado" message="Tu solicitud fue emitida correctamente." [details]="[{ label: 'N.º de ticket', value: code }]" confirmLabel="Ir a mis tickets" cancelLabel="Seguir aquí" (confirmed)="finish()" (cancelled)="createdCode.set(null)" />
-}

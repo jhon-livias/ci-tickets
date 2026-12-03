@@ -1,3 +1,6 @@
+@if (createdCode(); as code) {
+  <div class="mb-4"><ui-alert tone="success">Ticket {{ code }} registrado. El formulario quedó limpio para no enviarlo de nuevo.</ui-alert></div>
+}
 <ui-page-header [items]="crumbs" title="Mis tickets" description="Consulta tus solicitudes, del más reciente al más antiguo.">
   <ui-button (click)="goCreate()">Crear ticket</ui-button>
 </ui-page-header>

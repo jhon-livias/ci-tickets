@@ -2,17 +2,19 @@ import { Component, computed, input, output, signal } from '@angular/core';
 
 import { UiButtonComponent } from '../../../../shared/ui/button/ui-button.component';
 import { UiDialogComponent } from '../../../../shared/ui/dialog/ui-dialog.component';
+import { UiDropzoneComponent } from '../../../../shared/ui/dropzone/ui-dropzone.component';
 import { UiFieldComponent } from '../../../../shared/ui/field/ui-field.component';
 import { UiSelectComponent, type UiSelectOption } from '../../../../shared/ui/select/ui-select.component';
+import { readAttachment } from '../../../../shared/files/attachment-rules';
 import { PRIORITY_LABELS, STATUS_LABELS, canReopenTicket, formatDate, formatDateTime, historyCaption } from '../../models/ticket-labels';
 import { nextStatuses, statusNeedsAssignee, statusNeedsComment } from '../../models/status-transition';
-import type { Ticket, TicketHistoryEntry, TicketStatus } from '../../models/ticket.model';
+import type { Ticket, TicketAttachment, TicketFilePayload, TicketHistoryEntry, TicketStatus } from '../../models/ticket.model';
 
 export type TicketDetailMode = 'readonly' | 'reopen' | 'status' | 'edit';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [UiDialogComponent, UiButtonComponent, UiFieldComponent, UiSelectComponent],
+  imports: [UiDialogComponent, UiButtonComponent, UiDropzoneComponent, UiFieldComponent, UiSelectComponent],
   templateUrl: './ticket-detail.component.html',
 })
 export class TicketDetailComponent {
@@ -26,7 +28,7 @@ export class TicketDetailComponent {
     readonly status: TicketStatus;
     readonly note: string;
     readonly assignedName: string;
-    readonly attachmentNames: readonly string[];
+    readonly attachments: readonly TicketFilePayload[];
   }>();
   readonly editRequested = output<void>();
 
@@ -34,7 +36,12 @@ export class TicketDetailComponent {
   readonly note = signal('');
   readonly nextStatus = signal('');
   readonly assignee = signal('');
-  readonly files = signal<readonly string[]>([]);
+  readonly files = signal<readonly File[]>([]);
+  readonly storedFiles = computed((): readonly TicketAttachment[] => {
+    const ticket = this.ticket();
+    if (ticket.attachments?.length) return ticket.attachments;
+    return ticket.attachmentNames.map((fileName) => ({ id: '', fileName, mimeType: '', sizeBytes: 0 }));
+  });
   readonly changing = signal(false);
   readonly error = signal<string | null>(null);
   readonly statusOptions = computed((): readonly UiSelectOption[] =>
@@ -78,10 +85,14 @@ export class TicketDetailComponent {
     this.changing.set(true);
   }
 
-  protected onFiles(event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement) || !input.files) return;
-    this.files.set([...input.files].slice(0, 5).map((file) => file.name));
+  protected fileHref(file: TicketAttachment): string | null {
+    return file.id ? `/api/v1/tickets/${this.ticket().id}/attachments/${file.id}` : null;
+  }
+
+  protected fileSize(bytes: number): string {
+    if (bytes < 1) return '';
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
   protected confirmReopen(): void {
@@ -90,7 +101,7 @@ export class TicketDetailComponent {
     this.reopen.emit(reason);
   }
 
-  protected confirmStatus(): void {
+  protected async confirmStatus(): Promise<void> {
     const status = this.nextStatus() as TicketStatus;
     if (!status || status === this.ticket().status) {
       this.error.set('Ese estado ya está registrado.');
@@ -104,12 +115,17 @@ export class TicketDetailComponent {
       this.error.set('El comentario es obligatorio para este estado.');
       return;
     }
-    this.statusChanged.emit({
-      status,
-      note: this.note().trim(),
-      assignedName: this.assignee(),
-      attachmentNames: this.files(),
-    });
-    this.changing.set(false);
+    try {
+      const attachments = await Promise.all(this.files().map((file) => readAttachment(file)));
+      this.statusChanged.emit({
+        status,
+        note: this.note().trim(),
+        assignedName: this.assignee(),
+        attachments,
+      });
+      this.changing.set(false);
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No pudimos leer los archivos.');
+    }
   }
 }

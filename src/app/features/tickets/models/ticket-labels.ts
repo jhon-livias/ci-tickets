@@ -20,9 +20,9 @@ export const KIND_LABELS: Record<TicketKind, string> = {
   INTERNAL: 'Interno',
 };
 
-export const ACTIVE_EXTERNAL_STATUSES: readonly TicketStatus[] = ['CREATED', 'IN_REVIEW', 'REOPENED'];
-export const CLOSED_EXTERNAL_STATUSES: readonly TicketStatus[] = ['RESOLVED', 'DERIVED', 'RETURNED'];
-export const ACTIVE_INTERNAL_STATUSES: readonly TicketStatus[] = ['CREATED', 'IN_REVIEW'];
+export const ACTIVE_EXTERNAL_STATUSES: readonly TicketStatus[] = ['CREATED', 'IN_REVIEW', 'DERIVED', 'REOPENED'];
+export const CLOSED_EXTERNAL_STATUSES: readonly TicketStatus[] = ['RESOLVED', 'RETURNED'];
+export const ACTIVE_INTERNAL_STATUSES: readonly TicketStatus[] = ['CREATED', 'IN_REVIEW', 'DERIVED'];
 
 export const isoDate = (value: Date = new Date()): string => {
   const month = String(value.getMonth() + 1).padStart(2, '0');
