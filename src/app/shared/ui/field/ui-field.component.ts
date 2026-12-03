@@ -17,7 +17,7 @@ export class UiFieldComponent implements FormValueControl<string> {
   readonly touched = input(false);
   readonly placeholder = input<string>('');
   readonly required = input(false);
-  readonly maxLength = input<number | null>(null);
+  readonly maxLength = input<number | undefined>(undefined);
   readonly disabled = input(false);
   readonly showPasswordToggle = input(false);
   readonly value = model('');
