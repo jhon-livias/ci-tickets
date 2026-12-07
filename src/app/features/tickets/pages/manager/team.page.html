@@ -24,16 +24,14 @@
       <ui-field id="member-email" label="Correo institucional" type="email" [required]="!member.isManager" placeholder="nombre@uprit.edu.pe" hint="Será el usuario de acceso. Si el correo ya existe, el DNI y los nombres deben coincidir con esa cuenta." [disabled]="!creating() || member.isManager" [error]="errors().email" [(value)]="email" />
       <ui-field id="member-phone" label="Teléfono" hint="Opcional." [disabled]="!creating() || member.isManager" [(value)]="phone" />
       @if (!member.isManager) {
-      <fieldset class="grid gap-2">
-        <legend class="text-sm font-semibold">Áreas *</legend>
-        <p class="text-sm text-[#5e5254]">Elige una o más. Puede estar inscrito en más de dos áreas.</p>
-        @for (area of areas(); track area.id) {
-          <ui-checkbox [id]="'member-area-' + area.id" [label]="area.code + ' · ' + area.name" [checked]="areaIds().includes(area.id)" [disabled]="!creating() && !editing()" (checkedChange)="toggleArea(area.id, $event)" />
-        } @empty {
-          <p class="text-sm" role="status">No hay áreas activas para inscribir.</p>
+      <div class="grid gap-1">
+        <p class="text-sm font-semibold">Área</p>
+        @if (managedLabel()) {
+          <p class="text-sm text-[#5e5254]">Se inscribe en {{ managedLabel() }}, la misma área del responsable.</p>
+        } @else if (errors().areaIds) {
+          <p class="text-sm font-semibold text-[#9a3412]" role="alert">{{ errors().areaIds }}</p>
         }
-        @if (errors().areaIds) { <p class="text-sm font-semibold text-[#9a3412]" role="alert">{{ errors().areaIds }}</p> }
-      </fieldset>
+      </div>
       }
       <ui-field id="member-functions" label="Funciones" type="textarea" [disabled]="!creating() && !editing()" [(value)]="functions" hint="Separa cada función con un guion medio (-)." />
       <ui-field id="member-schedule" label="Horario de trabajo" type="textarea" [disabled]="!creating() && !editing()" [(value)]="schedule" hint="Separa cada horario con un guion medio (-)." />
@@ -52,5 +50,8 @@
   </ui-dialog>
 }
 @if (removing(); as member) {
-  <ui-confirm title="Eliminar colaborador" [message]="'¿Eliminar a ' + member.fullName + ' del equipo?'" (cancelled)="removing.set(null)" (confirmed)="remove()" />
+  <ui-confirm title="Quitar colaborador" [message]="'¿Quitar a ' + member.fullName + ' del equipo de tu área?'" (cancelled)="removing.set(null)" (confirmed)="remove()" />
+}
+@if (linking(); as message) {
+  <ui-confirm title="Colaborador en otra área" [message]="message" confirmLabel="Agregar" cancelLabel="Cancelar" (cancelled)="cancelLink()" (confirmed)="confirmLink()" />
 }

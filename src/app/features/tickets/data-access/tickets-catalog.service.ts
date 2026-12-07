@@ -22,6 +22,7 @@ export interface AreaMembershipView {
   readonly areaId: string;
   readonly code: string;
   readonly name: string;
+  readonly kind?: 'MANAGER' | 'COLLABORATOR';
   readonly enabled: boolean;
   readonly canCreateTickets: boolean;
   readonly receivesTickets: boolean;
@@ -229,7 +230,7 @@ export class TicketsCatalogService {
     await this.refresh();
   }
 
-  async saveMember(member: TeamMember): Promise<AccountResult> {
+  async saveMember(member: TeamMember, confirmExisting = false): Promise<AccountResult> {
     const known = this.teamState().some((item) => item.id === member.id);
     const body = {
       fullName: member.fullName,
@@ -240,6 +241,7 @@ export class TicketsCatalogService {
       functions: member.functions,
       schedule: member.schedule,
       areaIds: member.areaIds,
+      confirmExisting,
     };
     const result = known
       ? await this.request<AccountResult>('PUT', `/team/${member.id}`, body)
