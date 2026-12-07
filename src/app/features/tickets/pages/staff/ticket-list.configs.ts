@@ -2,7 +2,7 @@ import type { TicketsListConfig } from './tickets-list.page';
 
 export const assistantQueue: TicketsListConfig = {
   title: 'Cola de tickets',
-  description: 'Tickets activos, ordenados del más reciente al más antiguo.',
+  description: 'Tickets activos asignados a tu usuario, del más reciente al más antiguo.',
   statuses: ['CREATED', 'IN_REVIEW', 'DERIVED', 'REOPENED'],
   kind: 'ALL',
   defaultKind: 'EXTERNAL',
