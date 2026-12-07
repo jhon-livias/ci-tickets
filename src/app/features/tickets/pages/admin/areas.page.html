@@ -20,7 +20,7 @@
       <ui-field id="area-code" label="Siglas" [required]="true" hint="De 2 a 6 letras. Ejemplo: TI." [error]="errors().code" [(value)]="code" />
       <ui-select id="area-parent" label="Área superior" [options]="parentOptions()" [(value)]="parentId" />
       <ui-field id="area-name" label="Nombre del área" [required]="true" [maxLength]="80" hint="Máximo 80 caracteres." [error]="errors().name" [(value)]="name" />
-      <ui-field id="area-resp" label="Responsabilidad" type="textarea" hint="Opcional. Describe qué atiende el área." [(value)]="responsibility" />
+      <ui-field id="area-resp" class="sm:col-span-2" label="Responsabilidad" type="textarea" [maxLength]="4000" hint="Opcional. Hasta 4000 caracteres. Describe qué atiende el área." [(value)]="responsibility" />
       <ui-field id="area-manager" label="Nombres y apellidos del responsable" [required]="true" [error]="errors().managerName" [(value)]="managerName" />
       <ui-field id="area-dni" label="DNI" [required]="true" placeholder="8 dígitos" hint="Es también la contraseña inicial." [error]="errors().managerDocument" [(value)]="managerDocument" />
       <ui-field id="area-email" label="Correo institucional" type="email" [required]="true" placeholder="nombre@uprit.edu.pe" hint="Será el usuario de acceso. Si el correo ya existe, el DNI y los nombres deben coincidir con esa cuenta." [error]="errors().managerEmail" [(value)]="managerEmail" />
