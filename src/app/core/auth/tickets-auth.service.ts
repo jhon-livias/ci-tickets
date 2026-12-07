@@ -16,6 +16,7 @@ const authBaseUrl = '/api/v1/auth';
 export class TicketsAuthService {
   readonly user = signal<TicketsUser | null>(null);
   private csrfToken: string | null = null;
+  private renewal: Promise<boolean> | null = null;
 
   async login(username: string, password: string, recaptchaToken: string, totpCode?: string): Promise<string | null> {
     const response = await fetch(`${authBaseUrl}/login`, {
@@ -79,12 +80,28 @@ export class TicketsAuthService {
       return true;
     }
 
-    const refreshed = await fetch(`${authBaseUrl}/refresh`, { method: 'POST', credentials: 'include' });
-    if (!refreshed.ok || refreshed.status === 204) return false;
-    const session = toSession(await refreshed.json() as unknown);
-    this.csrfToken = session.csrfToken;
-    this.user.set(session.user);
-    return true;
+    return this.renew();
+  }
+
+  /** Renueva la cookie de acceso. Varias llamadas a la vez comparten una sola renovación. */
+  renew(): Promise<boolean> {
+    this.renewal ??= this.refreshSession().finally(() => {
+      this.renewal = null;
+    });
+    return this.renewal;
+  }
+
+  private async refreshSession(): Promise<boolean> {
+    try {
+      const refreshed = await fetch(`${authBaseUrl}/refresh`, { method: 'POST', credentials: 'include' });
+      if (!refreshed.ok || refreshed.status === 204) return false;
+      const session = toSession(await refreshed.json() as unknown);
+      this.csrfToken = session.csrfToken;
+      this.user.set(session.user);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   csrfHeaders(): Readonly<Record<string, string>> {

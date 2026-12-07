@@ -284,7 +284,7 @@ export class TicketsCatalogService {
     this.accessLoaded = true;
   }
 
-  private async request<T>(method: string, path: string, body?: unknown, base = ticketsBaseUrl): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown, base = ticketsBaseUrl, allowRenew = true): Promise<T> {
     const response = await fetch(`${base}${path}`, {
       method,
       credentials: 'include',
@@ -294,6 +294,10 @@ export class TicketsCatalogService {
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
+    if (response.status === 401 && allowRenew && await this.auth.renew()) {
+      return this.request(method, path, body, base, false);
+    }
+    if (response.status === 401) throw new Error('Tu sesión expiró. Vuelve a ingresar.');
     if (!response.ok) throw new Error(await apiError(response));
     if (response.status === 204) return undefined as T;
     const text = await response.text();
