@@ -60,7 +60,7 @@ export class TeamPage {
   readonly editing = signal(false);
   readonly creating = signal(false);
   readonly columns: readonly UiTableColumn[] = [
-    { key: 'name', label: 'Nombres y apellidos', sortable: true },
+    { key: 'name', label: 'Nombres y apellidos' },
     { key: 'document', label: 'DNI' },
     { key: 'role', label: 'Cargo' },
     { key: 'email', label: 'Correo' },
@@ -68,17 +68,17 @@ export class TeamPage {
   readonly rows = computed(() => {
     const mine = new Set(this.managedAreas().map((area) => area.id));
     const managerEmails = new Set(this.managedAreas().map((area) => area.managerEmail.toLocaleLowerCase('es')));
-    return this.catalog.team()
-    .filter((member) => member.areaIds.some((id) => mine.has(id)) || managerEmails.has(member.email.toLocaleLowerCase('es')))
-    .filter((member) => {
-      const name = `${member.fullName}`.toLocaleLowerCase('es');
+    const inArea = this.catalog.team().filter((member) => member.areaIds.some((id) => mine.has(id)) || managerEmails.has(member.email.toLocaleLowerCase('es')));
+    const managers = inArea.filter((member) => member.isManager).sort((left, right) => left.fullName.localeCompare(right.fullName, 'es'));
+    const staff = inArea.filter((member) => !member.isManager).filter((member) => {
+      const name = member.fullName.toLocaleLowerCase('es');
       const query = this.nameQuery().trim().toLocaleLowerCase('es');
       const dni = this.documentQuery().trim();
       if (query && !name.includes(query)) return false;
       if (dni && !member.document.includes(dni)) return false;
       return true;
-    })
-    .map((member) => ({ id: member.id, name: member.fullName, document: member.document, role: member.roleTitle, email: member.email }));
+    }).sort((left, right) => left.fullName.localeCompare(right.fullName, 'es'));
+    return [...managers, ...staff].map((member) => ({ id: member.id, name: member.fullName, document: member.document, role: member.roleTitle, email: member.email }));
   });
 
   dialogTitle(member: TeamMember): string {

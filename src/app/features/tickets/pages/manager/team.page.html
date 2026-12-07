@@ -22,7 +22,10 @@
       <ui-field id="member-dni" label="DNI" [required]="!member.isManager" placeholder="8 dígitos" hint="Es también la contraseña inicial." [disabled]="!creating() || member.isManager" [error]="errors().document" [(value)]="document" />
       <ui-field id="member-role" label="Cargo" [required]="!member.isManager" [disabled]="!creating() || member.isManager" [error]="errors().roleTitle" [(value)]="roleTitle" />
       <ui-field id="member-email" label="Correo institucional" type="email" [required]="!member.isManager" placeholder="nombre@uprit.edu.pe" hint="Será el usuario de acceso. Si el correo ya existe, el DNI y los nombres deben coincidir con esa cuenta." [disabled]="!creating() || member.isManager" [error]="errors().email" [(value)]="email" />
-      <ui-field id="member-phone" label="Teléfono" hint="Opcional." [disabled]="!creating() || member.isManager" [(value)]="phone" />
+      <ui-field id="member-phone" label="Teléfono" hint="Opcional." [disabled]="member.isManager ? !editing() : !creating()" [(value)]="phone" />
+      @if (member.isManager) {
+        <p class="text-sm text-[#5e5254]">Del responsable solo se actualizan el teléfono, las funciones y el horario de trabajo.</p>
+      }
       @if (!member.isManager) {
       <div class="grid gap-1">
         <p class="text-sm font-semibold">Área</p>
