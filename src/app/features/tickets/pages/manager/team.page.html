@@ -33,8 +33,8 @@
         }
       </div>
       }
-      <ui-field id="member-functions" label="Funciones" type="textarea" [disabled]="!creating() && !editing()" [(value)]="functions" hint="Separa cada función con un guion medio (-)." />
-      <ui-field id="member-schedule" label="Horario de trabajo" type="textarea" [disabled]="!creating() && !editing()" [(value)]="schedule" hint="Separa cada horario con un guion medio (-)." />
+      <ui-field id="member-functions" label="Funciones" type="textarea" [maxLength]="4000" [disabled]="!creating() && !editing()" [(value)]="functions" hint="Hasta 4000 caracteres. Separa cada función con un guion medio (-)." />
+      <ui-field id="member-schedule" label="Horario de trabajo" type="textarea" [maxLength]="4000" [disabled]="!creating() && !editing()" [(value)]="schedule" hint="Hasta 4000 caracteres. Separa cada horario con un guion medio (-)." />
     </div>
     <div dialog-footer class="flex flex-wrap gap-3">
       <ui-button variant="secondary" (click)="selected.set(null)">Cancelar</ui-button>
