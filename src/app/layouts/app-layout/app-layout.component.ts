@@ -26,6 +26,8 @@ interface NavItem {
 export class AppLayoutComponent {
   private readonly router = inject(Router);
   private readonly auth = inject(TicketsAuthService);
+  readonly sessionEnding = this.auth.sessionEnding;
+  readonly renewing = signal(false);
   private readonly catalog = inject(TicketsCatalogService);
   private readonly viewState = inject(TicketsViewState);
 
@@ -75,6 +77,19 @@ export class AppLayoutComponent {
     this.phone.set(this.catalog.contactPhone());
     const mine = this.catalog.myAreas();
     if (mine.length === 1) this.academicArea.set(mine[0]?.name ?? '');
+  }
+
+  async continueSession(): Promise<void> {
+    if (this.renewing()) return;
+    this.renewing.set(true);
+    const ok = await this.auth.renew();
+    this.renewing.set(false);
+    if (!ok) await this.endSession();
+  }
+
+  async endSession(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login');
   }
 
   async passwordChanged(): Promise<void> {

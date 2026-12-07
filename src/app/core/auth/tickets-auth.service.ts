@@ -13,10 +13,23 @@ export interface TicketsUser {
 const authBaseUrl = '/api/v1/auth';
 
 @Injectable({ providedIn: 'root' })
+const accessWindowMs = 15 * 60 * 1000;
+const warnBeforeMs = 60 * 1000;
+const issuedKey = 'ci_access_issued_at';
+
 export class TicketsAuthService {
   readonly user = signal<TicketsUser | null>(null);
+  readonly sessionEnding = signal(false);
   private csrfToken: string | null = null;
   private renewal: Promise<boolean> | null = null;
+  private sessionTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.user()) this.scheduleWarning();
+    });
+  }
 
   async login(username: string, password: string, recaptchaToken: string, totpCode?: string): Promise<string | null> {
     const response = await fetch(`${authBaseUrl}/login`, {
@@ -32,6 +45,7 @@ export class TicketsAuthService {
     const session = toSession(payload);
     this.csrfToken = session.csrfToken;
     this.user.set(session.user);
+    this.markIssued();
     return null;
   }
 
@@ -70,6 +84,7 @@ export class TicketsAuthService {
     const session = toSession(await response.json() as unknown);
     this.csrfToken = session.csrfToken;
     this.user.set(session.user);
+    this.markIssued();
   }
 
   async restore(): Promise<boolean> {
@@ -77,6 +92,7 @@ export class TicketsAuthService {
     if (current) {
       this.csrfToken = current.csrfToken;
       this.user.set(current.user);
+      this.scheduleWarning();
       return true;
     }
 
@@ -98,10 +114,36 @@ export class TicketsAuthService {
       const session = toSession(await refreshed.json() as unknown);
       this.csrfToken = session.csrfToken;
       this.user.set(session.user);
+      this.markIssued();
       return true;
     } catch {
       return false;
     }
+  }
+
+  private markIssued(): void {
+    writeIssued(Date.now());
+    this.sessionEnding.set(false);
+    this.scheduleWarning();
+  }
+
+  private scheduleWarning(): void {
+    if (this.sessionTimer) clearTimeout(this.sessionTimer);
+    if (!this.user()) return;
+    const issued = readIssued();
+    const from = issued > 0 ? issued : Date.now();
+    if (issued <= 0) writeIssued(from);
+    const delay = Math.max(0, from + accessWindowMs - warnBeforeMs - Date.now());
+    this.sessionTimer = setTimeout(() => {
+      if (this.user()) this.sessionEnding.set(true);
+    }, delay);
+  }
+
+  private clearSessionWatch(): void {
+    if (this.sessionTimer) clearTimeout(this.sessionTimer);
+    this.sessionTimer = null;
+    this.sessionEnding.set(false);
+    writeIssued(0);
   }
 
   csrfHeaders(): Readonly<Record<string, string>> {
@@ -111,7 +153,7 @@ export class TicketsAuthService {
   async logout(): Promise<void> {
     try {
       await fetch(`${authBaseUrl}/logout`, { method: 'POST', credentials: 'include', headers: this.csrfToken ? { 'X-CSRF-Token': this.csrfToken } : {} });
-    } finally { this.csrfToken = null; this.user.set(null); }
+    } finally { this.csrfToken = null; this.user.set(null); this.clearSessionWatch(); }
   }
 
   private async session(): Promise<{ readonly csrfToken: string; readonly user: TicketsUser } | null> {
@@ -174,3 +216,19 @@ const stringList = (value: unknown): readonly string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 const uniqueStrings = (values: readonly string[]): readonly string[] => [...new Set(values)];
+
+const readIssued = (): number => {
+  try {
+    const issued = Number(sessionStorage.getItem(issuedKey));
+    return Number.isFinite(issued) && issued > 0 ? issued : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const writeIssued = (value: number): void => {
+  try {
+    if (value > 0) sessionStorage.setItem(issuedKey, String(value));
+    else sessionStorage.removeItem(issuedKey);
+  } catch { /* el navegador no conserva la marca de la sesión */ }
+};
