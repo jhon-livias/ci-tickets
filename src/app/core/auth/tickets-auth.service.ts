@@ -11,12 +11,11 @@ export interface TicketsUser {
 // Tickets expone el Gateway bajo su mismo dominio; así la sesión queda aislada
 // por aplicación y el navegador no necesita una petición CORS para autenticar.
 const authBaseUrl = '/api/v1/auth';
-
-@Injectable({ providedIn: 'root' })
 const accessWindowMs = 15 * 60 * 1000;
 const warnBeforeMs = 60 * 1000;
 const issuedKey = 'ci_access_issued_at';
 
+@Injectable({ providedIn: 'root' })
 export class TicketsAuthService {
   readonly user = signal<TicketsUser | null>(null);
   readonly sessionEnding = signal(false);
