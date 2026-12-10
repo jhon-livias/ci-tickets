@@ -60,6 +60,26 @@ export class TicketsAuthService {
     if (current) this.user.set({ ...current, mustChangePassword: false });
   }
 
+  async requestPasswordRecovery(email: string): Promise<void> {
+    const response = await fetch(`${authBaseUrl}/password-recovery`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (!response.ok) throw new Error(await loginErrorMessage(response));
+  }
+
+  async confirmPasswordRecovery(email: string, code: string, password: string): Promise<void> {
+    const response = await fetch(`${authBaseUrl}/password-recovery/confirm`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code, password }),
+    });
+    if (!response.ok) throw new Error(await loginErrorMessage(response));
+  }
+
   async beginEnrollment(enrollmentToken: string): Promise<{ secret: string; qrSvg: string }> {
     const response = await fetch(`${authBaseUrl}/profile/totp/enroll`, {
       method: 'POST',

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, minLength, required } from '@angular/forms/signals';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { PasswordChangeComponent } from '../../components/password-change.component';
 import { TicketsAuthService } from '../../../../core/auth/tickets-auth.service';
@@ -14,7 +14,7 @@ import type { LoginCredentials } from '../../models/login-credentials.model';
 
 @Component({
   selector: 'app-tickets-login',
-  imports: [FormField, FormRoot, AuthLayoutComponent, UiAlertComponent, UiButtonComponent, UiFieldComponent, PasswordChangeComponent],
+  imports: [FormField, FormRoot, RouterLink, AuthLayoutComponent, UiAlertComponent, UiButtonComponent, UiFieldComponent, PasswordChangeComponent],
   templateUrl: './tickets-login.component.html',
 })
 export class TicketsLoginComponent {
@@ -61,7 +61,7 @@ export class TicketsLoginComponent {
         return;
       }
       if (this.auth.user()?.mustChangePassword) {
-        this.changingPassword.set(true);
+        await this.router.navigateByUrl('/cambiar-contrasena');
         return;
       }
       await this.router.navigateByUrl(homePathFor(resolveTicketsRole(this.auth.user())));
@@ -86,8 +86,7 @@ export class TicketsLoginComponent {
     try {
       await this.auth.finishEnrollment(current.token, this.enrollCode().trim());
       if (this.auth.user()?.mustChangePassword) {
-        this.enrollment.set(null);
-        this.changingPassword.set(true);
+        await this.router.navigateByUrl('/cambiar-contrasena');
         return;
       }
       await this.router.navigateByUrl(homePathFor(resolveTicketsRole(this.auth.user())));

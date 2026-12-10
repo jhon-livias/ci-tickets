@@ -9,9 +9,10 @@ import type { TicketsRole } from '../../features/tickets/models/ticket.model';
 export const ticketsAuthGuard: CanActivateFn = async () => {
   const auth = inject(TicketsAuthService);
   const router = inject(Router);
-  if (auth.user()) return true;
+  const destination = (): true | UrlTree => auth.user()?.mustChangePassword ? router.createUrlTree(['/cambiar-contrasena']) : true;
+  if (auth.user()) return destination();
   try {
-    if (await auth.restore()) return true;
+    if (await auth.restore()) return destination();
   } catch {
     return router.createUrlTree(['/login']);
   }

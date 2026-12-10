@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 
 import { ticketsAccessGuard, ticketsAuthGuard, ticketsHomeGuard, ticketsRoleGuard } from './core/auth/tickets-auth.guard';
 import { colaListResolver } from './features/tickets/pages/staff/cola.resolver';
+import { TicketsChangePasswordComponent } from './features/auth/pages/change-password/change-password.component';
+import { TicketsForgotPasswordComponent } from './features/auth/pages/forgot-password/forgot-password.component';
 import { TicketsLoginComponent } from './features/auth/pages/login/tickets-login.component';
 import { AreasPage } from './features/tickets/pages/admin/areas.page';
 import { CategoriesPage } from './features/tickets/pages/admin/categories.page';
@@ -17,6 +19,8 @@ import { AppLayoutComponent } from './layouts/app-layout/app-layout.component';
 
 export const routes: Routes = [
   { path: 'login', title: 'Iniciar sesión', component: TicketsLoginComponent },
+  { path: 'recuperar-contrasena', title: 'Recuperar contraseña', component: TicketsForgotPasswordComponent },
+  { path: 'cambiar-contrasena', title: 'Cambiar contraseña', component: TicketsChangePasswordComponent },
   {
     path: '',
     component: AppLayoutComponent,
