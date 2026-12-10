@@ -36,6 +36,7 @@ export interface Ticket {
   readonly aboutLabel: string;
   readonly requesterDocument?: string;
   readonly affectedDocument?: string;
+  readonly studentCode?: string;
   readonly categoryName: string;
   readonly status: TicketStatus;
   readonly estimate: string;
@@ -110,6 +111,7 @@ export interface CreateExternalTicketInput {
   readonly about: 'self' | 'student' | 'teacher';
   readonly otherName: string;
   readonly otherDocument: string;
+  readonly studentCode?: string;
   readonly categoryId: string;
   readonly description: string;
   readonly attachments: readonly TicketFilePayload[];

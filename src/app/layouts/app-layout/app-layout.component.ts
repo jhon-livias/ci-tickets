@@ -43,12 +43,20 @@ export class AppLayoutComponent {
   readonly academicArea = this.viewState.academicArea;
   readonly displayName = computed(() => this.auth.user()?.displayName || this.auth.user()?.username || 'Usuario');
   readonly role = computed(() => resolveTicketsRole(this.auth.user()));
-  readonly roleLabel = computed(() => ({
-    requester: 'Solicitante',
-    assistant: 'Asistente de TI',
-    area_manager: 'Jefatura de TI',
-    admin: 'Administrador del sistema',
-  }[this.role()]));
+  readonly roleLabel = computed(() => {
+    const role = this.role();
+    const memberships = this.catalog.memberships();
+    const codes = (kind: 'MANAGER' | 'COLLABORATOR') => memberships.filter((area) => area.enabled && area.kind === kind).map((area) => area.code);
+    if (role === 'area_manager') {
+      const managed = codes('MANAGER');
+      return managed.length ? `Jefatura de ${managed.join(', ')}` : 'Jefatura';
+    }
+    if (role === 'assistant') {
+      const assisted = codes('COLLABORATOR');
+      return assisted.length ? `Asistente de ${assisted.join(', ')}` : 'Asistente';
+    }
+    return role === 'admin' ? 'Administrador del sistema' : 'Solicitante';
+  });
   readonly mustChangePassword = computed(() => this.auth.user()?.mustChangePassword === true);
   readonly navItems = computed(() => navFor(this.role(), this.catalog.canSeeMine(), this.catalog.canSeeCreate(), this.catalog.canSeeQueue()));
   readonly showAreaFilter = computed(() => this.role() === 'requester' || this.catalog.myAreas().length > 0);

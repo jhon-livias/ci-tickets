@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 .select {
   position: relative;
   display: grid;

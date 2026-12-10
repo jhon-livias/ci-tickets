@@ -7,6 +7,9 @@
       <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Afectado</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().affectedName }}</dd></div>
     }
     <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">DNI del afectado</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().affectedDocument || '—' }}</dd></div>
+    @if (ticket().studentCode) {
+      <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Código del alumno</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ ticket().studentCode }}</dd></div>
+    }
     @if (staffFields()) {
       <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Estado actual</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().status }}</dd></div>
       <div class="min-w-0"><dt class="text-sm font-semibold text-[#4a4143]">Prioridad</dt><dd class="mt-0.5 break-words text-base text-[#1e1e1e]">{{ labels().priority }}</dd></div>

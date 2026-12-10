@@ -17,6 +17,7 @@ interface CreateTicketDraft {
   about: string;
   otherName: string;
   otherDocument: string;
+  studentCode: string;
   categoryId: string;
   description: string;
 }
@@ -35,6 +36,7 @@ export class CreateTicketPage {
     about: '',
     otherName: '',
     otherDocument: '',
+    studentCode: '',
     categoryId: '',
     description: '',
   });
@@ -70,7 +72,7 @@ export class CreateTicketPage {
   );
   readonly thirdParty = computed(() => this.draft().about === 'student' || this.draft().about === 'teacher');
   readonly errors = computed(() => {
-    if (!this.submitted()) return { originAreaId: '', areaId: '', about: '', otherName: '', otherDocument: '', categoryId: '', description: '' };
+    if (!this.submitted()) return { originAreaId: '', areaId: '', about: '', otherName: '', otherDocument: '', studentCode: '', categoryId: '', description: '' };
     const data = this.draft();
     const description = data.description.trim();
     return {
@@ -79,6 +81,7 @@ export class CreateTicketPage {
       about: data.about ? '' : 'Indica quién tiene el problema.',
       otherName: this.thirdParty() && data.otherName.trim().length < 3 ? 'Escribe el nombre de la persona afectada.' : '',
       otherDocument: this.thirdParty() && !/^\d{8}$/.test(data.otherDocument.trim()) ? 'El DNI debe tener 8 dígitos.' : '',
+      studentCode: data.about === 'student' && data.studentCode.trim() && !/^[A-Za-z0-9-]+$/.test(data.studentCode.trim()) ? 'El código solo admite letras, números y guion.' : '',
       categoryId: data.categoryId ? '' : 'Selecciona una categoría.',
       description: description.length === 0 ? 'Describe el problema.' : description.length < 10 ? 'La descripción debe tener al menos 10 caracteres.' : '',
     };
@@ -110,6 +113,7 @@ export class CreateTicketPage {
       about: '',
       otherName: '',
       otherDocument: '',
+      studentCode: '',
       categoryId: '',
       description: '',
     });
@@ -144,6 +148,7 @@ export class CreateTicketPage {
         about: data.about as 'self' | 'student' | 'teacher',
         otherName: data.otherName.trim(),
         otherDocument: data.otherDocument.trim(),
+        studentCode: data.about === 'student' ? data.studentCode.trim() : '',
         categoryId: data.categoryId,
         description: data.description.trim(),
         attachments: await Promise.all(this.files().map((file) => readAttachment(file))),

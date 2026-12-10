@@ -5,7 +5,7 @@
 @if (!areaOptions().length) {
   <div class="mt-4"><ui-alert tone="info">Todavía no hay áreas habilitadas para recibir tickets.</ui-alert></div>
 }
-<form class="mt-6 max-w-3xl space-y-4" [formRoot]="ticketForm" (submit)="submit($event)">
+<form class="mt-8 max-w-3xl space-y-6" [formRoot]="ticketForm" (submit)="submit($event)">
   @if (originOptions().length) {
     <ui-select id="area-origen" label="Área a la que perteneces" [options]="originOptions()" [required]="true" [error]="errors().originAreaId" [value]="draft().originAreaId" (valueChange)="patch({ originAreaId: $event })" />
   }
@@ -14,6 +14,9 @@
   @if (thirdParty()) {
     <ui-field id="persona-nombre" label="Nombres y apellidos" [required]="true" [error]="errors().otherName" [value]="draft().otherName" (valueChange)="patch({ otherName: $event })" />
     <ui-field id="persona-dni" label="DNI" [required]="true" placeholder="8 dígitos" hint="Solo números, 8 dígitos." [error]="errors().otherDocument" [value]="draft().otherDocument" (valueChange)="patch({ otherDocument: $event })" />
+    @if (draft().about === 'student') {
+      <ui-field id="persona-codigo" label="Código del alumno" placeholder="Opcional" hint="Opcional. Letras, números o guion." [error]="errors().studentCode" [value]="draft().studentCode" (valueChange)="patch({ studentCode: $event })" />
+    }
   }
   <ui-select id="categoria" label="¿Qué tipo de problema tienes?" [options]="categoryOptions()" [required]="true" placeholder="Selecciona opción" [error]="draft().areaId && !categoryOptions().length ? 'Esta área no tiene categorías disponibles.' : errors().categoryId" [value]="draft().categoryId" (valueChange)="patch({ categoryId: $event })" />
   <ui-field id="descripcion" label="Descripción del problema" type="textarea" [required]="true" hint="Mínimo 10 caracteres. No incluyas contraseñas ni información confidencial." [error]="errors().description" [value]="draft().description" (valueChange)="patch({ description: $event })" />

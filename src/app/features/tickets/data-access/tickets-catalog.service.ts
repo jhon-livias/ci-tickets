@@ -73,7 +73,8 @@ export class TicketsCatalogService {
   readonly contactCountry = this.profileCountry.asReadonly();
   readonly receivingAreas = computed(() => this.areasState().filter((area) => area.enabled && area.receivesTickets));
   readonly access = this.accessState.asReadonly();
-  readonly myAreas = computed(() => this.accessState().memberships.filter((area) => area.enabled));
+  readonly memberships = computed(() => this.accessState().memberships);
+  readonly myAreas = computed(() => this.memberships().filter((area) => area.enabled));
   readonly canSeeMine = computed(() => this.accessState().enrolled ? this.accessState().canCreateTickets : this.role() === 'requester');
   readonly canSeeCreate = computed(() => this.accessState().enrolled
     ? this.accessState().canCreateTickets
@@ -141,6 +142,7 @@ export class TicketsCatalogService {
       about: input.about,
       otherName: input.otherName,
       otherDocument: input.otherDocument,
+      ...(input.studentCode ? { studentCode: input.studentCode } : {}),
       categoryId: input.categoryId,
       description: input.description,
       attachments: input.attachments,
